@@ -1,0 +1,18 @@
+# Environment
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# Logs and generated files
+logs/
+data/generated/
+*.log
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# PostgreSQL local volumes
+postgres_data/
