@@ -1,0 +1,9 @@
+[Unit]
+Description=Automated SQL Support SLA Alert Engine
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=__PROJECT_DIR__
+ExecStart=__PROJECT_DIR__/scripts/run_alert_engine.sh --max-rows __MAX_ROWS__
