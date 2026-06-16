@@ -76,17 +76,24 @@ def format_alert_reasons(raw_reasons: Any) -> str:
     return str(raw_reasons)
 
 
-def format_markdown_alert(rows: list[dict[str, Any]]) -> str:
+def format_markdown_alert(rows: list[dict[str, Any]], provider: str = "slack") -> str:
+    normalized_provider = provider.lower().strip()
+    is_slack = normalized_provider == "slack"
+
+    bold_open = "*" if is_slack else "**"
+    bold_close = "*" if is_slack else "**"
+    item_prefix = "•" if is_slack else "-"
+
     if not rows:
         return (
-            "✅ **Support SLA Monitor**\n\n"
+            f"✅ {bold_open}Support SLA Monitor{bold_close}\n\n"
             "No active SLA risks were detected in the current run."
         )
 
     lines = [
-        "🚨 **Support SLA Monitor — Active Risk Alert**",
+        f"🚨 {bold_open}Support SLA Monitor — Active Risk Alert{bold_close}",
         "",
-        f"Detected **{len(rows)}** ticket(s) requiring operational attention.",
+        f"Detected {bold_open}{len(rows)}{bold_close} ticket(s) requiring operational attention.",
         "",
     ]
 
@@ -96,16 +103,16 @@ def format_markdown_alert(rows: list[dict[str, Any]]) -> str:
 
         lines.extend(
             [
-                f"### #{row.get('alert_rank')} — {row.get('external_ticket_id')}",
-                f"- **Score:** {row.get('alert_score')}",
-                f"- **Priority:** {row.get('priority')}",
-                f"- **Status:** {row.get('status')}",
-                f"- **Channel:** {row.get('channel')}",
-                f"- **Assigned:** {row.get('assigned_agent_name')} / {row.get('assigned_team')}",
-                f"- **Ticket age:** {ticket_age_minutes} minutes",
-                f"- **Minutes until first-response breach:** {minutes_until_breach}",
-                f"- **Reasons:** {format_alert_reasons(row.get('alert_reasons'))}",
-                f"- **Subject:** {row.get('subject')}",
+                f"{bold_open}#{row.get('alert_rank')} — {row.get('external_ticket_id')}{bold_close}",
+                f"{item_prefix} {bold_open}Score:{bold_close} {row.get('alert_score')}",
+                f"{item_prefix} {bold_open}Priority:{bold_close} {row.get('priority')}",
+                f"{item_prefix} {bold_open}Status:{bold_close} {row.get('status')}",
+                f"{item_prefix} {bold_open}Channel:{bold_close} {row.get('channel')}",
+                f"{item_prefix} {bold_open}Assigned:{bold_close} {row.get('assigned_agent_name')} / {row.get('assigned_team')}",
+                f"{item_prefix} {bold_open}Ticket age:{bold_close} {ticket_age_minutes} minutes",
+                f"{item_prefix} {bold_open}Minutes until first-response breach:{bold_close} {minutes_until_breach}",
+                f"{item_prefix} {bold_open}Reasons:{bold_close} {format_alert_reasons(row.get('alert_reasons'))}",
+                f"{item_prefix} {bold_open}Subject:{bold_close} {row.get('subject')}",
                 "",
             ]
         )
@@ -190,7 +197,7 @@ def main() -> None:
 
     engine = create_db_engine(config)
     rows = fetch_alert_rows(engine, max_rows=max_rows)
-    message = format_markdown_alert(rows)
+    message = format_markdown_alert(rows, provider=config["ALERT_WEBHOOK_PROVIDER"])
 
     if args.send:
         send_webhook(
