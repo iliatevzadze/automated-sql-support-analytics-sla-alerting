@@ -1,0 +1,9 @@
+[Unit]
+Description=Automated SQL Support SLA Alert Engine
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ilia/projects/automated-sql-support-analytics-sla-alerting
+ExecStart=/home/ilia/projects/automated-sql-support-analytics-sla-alerting/scripts/run_alert_engine.sh --max-rows 3
